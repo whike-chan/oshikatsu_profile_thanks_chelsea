@@ -111,7 +111,6 @@ export const TEXT_FIELD_LABELS: Record<TextFieldKey, string> = {
 
 export const CURRENT_MEMBERS = [
   '野中美希',
-  '小田さくら',
   '岡村ほまれ',
   '山﨑愛生',
   '櫻井梨央',

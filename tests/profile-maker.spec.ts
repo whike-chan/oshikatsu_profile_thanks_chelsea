@@ -231,7 +231,7 @@ test('背景画像を入力中から読み込み、準備中は案内を表示�
   }
 });
 
-test('スマホでも現役メンバー全員を候補表示し、自由入力もできる', async ({
+test('スマホでも現役メンバー全員を候補表示し、卒業メンバーを自由入力できる', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -244,15 +244,18 @@ test('スマホでも現役メンバー全員を候補表示し、自由入力�
   await memberInput.click();
   const listbox = page.getByRole('listbox');
   await expect(listbox).toBeVisible();
-  await expect(listbox.getByRole('option')).toHaveCount(11);
+  await expect(listbox.getByRole('option')).toHaveCount(10);
+  await expect(listbox.getByRole('option', { name: '小田さくら' })).toHaveCount(
+    0,
+  );
 
   await memberInput.fill('野中');
   await expect(listbox.getByRole('option')).toHaveCount(1);
   await listbox.getByRole('option', { name: '野中美希' }).click();
   await expect(memberInput).toHaveValue('野中美希');
 
-  await memberInput.fill('好きなニックネーム');
-  await expect(memberInput).toHaveValue('好きなニックネーム');
+  await memberInput.fill('小田さくら');
+  await expect(memberInput).toHaveValue('小田さくら');
 });
 
 test('入力内容を端末内へ保存し、再読み込み後に復元する', async ({ page }) => {

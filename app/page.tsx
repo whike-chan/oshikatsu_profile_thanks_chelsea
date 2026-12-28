@@ -1130,7 +1130,7 @@ export default function Home() {
           ))}
         </div>
         <p className="member-updated">
-          現役メンバー：公式サイトを2026年9月4日に確認
+          現役メンバー：公式サイトを2026年12月28日に確認
         </p>
       </section>
 

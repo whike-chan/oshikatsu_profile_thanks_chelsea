@@ -1422,6 +1422,12 @@ export default function Home() {
             <h2 id="updates-heading">更新履歴</h2>
             <ul>
               <li>
+                <time dateTime="2026-12-28T22:00:00+09:00">
+                  2026.12.28 22時頃
+                </time>
+                <span>小田さくらさん卒業を反映しました</span>
+              </li>
+              <li>
                 <time dateTime="2026-09-04T20:00:00+09:00">
                   2026.09.04 20時頃
                 </time>

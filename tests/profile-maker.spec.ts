@@ -561,10 +561,27 @@ test('左・右・見開きを共有でき、キャンセル後も再試行で�
   await shareButton.click();
   await expect(page.getByText('共有が完了しました。')).toBeVisible();
 
+  const resumeEncodingEvent = 'resume-right-page-encoding';
+  await page.evaluate((eventName) => {
+    // oxlint-disable-next-line typescript/unbound-method -- The wrapper supplies the canvas as this.
+    const originalToBlob = HTMLCanvasElement.prototype.toBlob;
+    const encodingGate = new Promise<void>((resolve) => {
+      window.addEventListener(eventName, () => resolve(), { once: true });
+    });
+
+    // Keep the next PNG pending until the test observes the disabled button.
+    HTMLCanvasElement.prototype.toBlob = function (...args) {
+      HTMLCanvasElement.prototype.toBlob = originalToBlob;
+      void encodingGate.then(() => originalToBlob.apply(this, args));
+    };
+  }, resumeEncodingEvent);
   await page.getByRole('tab', { name: '右', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '共有用画像を準備中…' }),
   ).toBeDisabled();
+  await page.evaluate((eventName) => {
+    window.dispatchEvent(new Event(eventName));
+  }, resumeEncodingEvent);
   await expect(page.getByText('共有用画像の準備ができました。')).toBeVisible();
   await shareButton.click();
   await expect(page.getByText('共有が完了しました。')).toBeVisible();

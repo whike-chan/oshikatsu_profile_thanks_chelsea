@@ -28,3 +28,11 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm test:e2e
+
+      - name: Build and verify GitHub Pages output
+        if: github.event_name == 'pull_request'
+        run: |
+          pnpm build
+          pnpm verify:pages
+        env:
+          PAGES_BASE_PATH: /${{ github.event.repository.name }}

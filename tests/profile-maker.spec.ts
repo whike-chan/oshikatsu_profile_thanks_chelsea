@@ -267,6 +267,11 @@ test('入力内容を端末内へ保存し、再読み込み後に復元する',
     .fill('ライブで一目惚れしました');
 
   await page.getByRole('tab', { name: '右ページ' }).click();
+  const memberInput = page.getByRole('combobox', {
+    name: '癒し系といえば？',
+    exact: true,
+  });
+  await memberInput.fill('小田さくら');
   await page.getByLabel('推しへひとこと').fill('いつもありがとう！');
   const firstActivitySlider = page
     .getByRole('group', { name: '前方派から後方派' })
@@ -286,6 +291,7 @@ test('入力内容を端末内へ保存し、再読み込み後に復元する',
         birthMonth: '12',
         birthDay: '31',
         reason: 'ライブで一目惚れしました',
+        memberHealing: '小田さくら',
         message: 'いつもありがとう！',
       },
       activityTypes: [10, 5, 5, 5, 5, 5, 5, 5, 5],
@@ -300,6 +306,7 @@ test('入力内容を端末内へ保存し、再読み込み後に復元する',
   await expect(page.getByLabel('誕生日の日')).toHaveValue('31');
 
   await page.getByRole('tab', { name: '右ページ' }).click();
+  await expect(memberInput).toHaveValue('小田さくら');
   await expect(page.getByLabel('推しへひとこと')).toHaveValue(
     'いつもありがとう！',
   );
@@ -569,7 +576,8 @@ test('左・右・見開きを共有でき、キャンセル後も再試行で�
       window.addEventListener(eventName, () => resolve(), { once: true });
     });
 
-    // Keep the next PNG pending until the test observes the disabled button.
+    // The left-page share is complete. Switching to the right page triggers
+    // the next PNG encoding, which waits until the disabled button is checked.
     HTMLCanvasElement.prototype.toBlob = function (...args) {
       HTMLCanvasElement.prototype.toBlob = originalToBlob;
       void encodingGate.then(() => originalToBlob.apply(this, args));

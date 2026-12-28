@@ -231,7 +231,7 @@ test('背景画像を入力中から読み込み、準備中は案内を表示�
   }
 });
 
-test('スマホでも現役メンバー全員を候補表示し、自由入力もできる', async ({
+test('スマホでも現役メンバー全員を候補表示し、卒業メンバーを自由入力できる', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -244,15 +244,18 @@ test('スマホでも現役メンバー全員を候補表示し、自由入力�
   await memberInput.click();
   const listbox = page.getByRole('listbox');
   await expect(listbox).toBeVisible();
-  await expect(listbox.getByRole('option')).toHaveCount(11);
+  await expect(listbox.getByRole('option')).toHaveCount(10);
+  await expect(listbox.getByRole('option', { name: '小田さくら' })).toHaveCount(
+    0,
+  );
 
   await memberInput.fill('野中');
   await expect(listbox.getByRole('option')).toHaveCount(1);
   await listbox.getByRole('option', { name: '野中美希' }).click();
   await expect(memberInput).toHaveValue('野中美希');
 
-  await memberInput.fill('好きなニックネーム');
-  await expect(memberInput).toHaveValue('好きなニックネーム');
+  await memberInput.fill('小田さくら');
+  await expect(memberInput).toHaveValue('小田さくら');
 });
 
 test('入力内容を端末内へ保存し、再読み込み後に復元する', async ({ page }) => {
@@ -264,6 +267,11 @@ test('入力内容を端末内へ保存し、再読み込み後に復元する',
     .fill('ライブで一目惚れしました');
 
   await page.getByRole('tab', { name: '右ページ' }).click();
+  const memberInput = page.getByRole('combobox', {
+    name: '癒し系といえば？',
+    exact: true,
+  });
+  await memberInput.fill('小田さくら');
   await page.getByLabel('推しへひとこと').fill('いつもありがとう！');
   const firstActivitySlider = page
     .getByRole('group', { name: '前方派から後方派' })
@@ -283,6 +291,7 @@ test('入力内容を端末内へ保存し、再読み込み後に復元する',
         birthMonth: '12',
         birthDay: '31',
         reason: 'ライブで一目惚れしました',
+        memberHealing: '小田さくら',
         message: 'いつもありがとう！',
       },
       activityTypes: [10, 5, 5, 5, 5, 5, 5, 5, 5],
@@ -297,6 +306,7 @@ test('入力内容を端末内へ保存し、再読み込み後に復元する',
   await expect(page.getByLabel('誕生日の日')).toHaveValue('31');
 
   await page.getByRole('tab', { name: '右ページ' }).click();
+  await expect(memberInput).toHaveValue('小田さくら');
   await expect(page.getByLabel('推しへひとこと')).toHaveValue(
     'いつもありがとう！',
   );
@@ -558,10 +568,28 @@ test('左・右・見開きを共有でき、キャンセル後も再試行で�
   await shareButton.click();
   await expect(page.getByText('共有が完了しました。')).toBeVisible();
 
+  const resumeEncodingEvent = 'resume-right-page-encoding';
+  await page.evaluate((eventName) => {
+    // oxlint-disable-next-line typescript/unbound-method -- The wrapper supplies the canvas as this.
+    const originalToBlob = HTMLCanvasElement.prototype.toBlob;
+    const encodingGate = new Promise<void>((resolve) => {
+      window.addEventListener(eventName, () => resolve(), { once: true });
+    });
+
+    // The left-page share is complete. Switching to the right page triggers
+    // the next PNG encoding, which waits until the disabled button is checked.
+    HTMLCanvasElement.prototype.toBlob = function (...args) {
+      HTMLCanvasElement.prototype.toBlob = originalToBlob;
+      void encodingGate.then(() => originalToBlob.apply(this, args));
+    };
+  }, resumeEncodingEvent);
   await page.getByRole('tab', { name: '右', exact: true }).click();
   await expect(
     page.getByRole('button', { name: '共有用画像を準備中…' }),
   ).toBeDisabled();
+  await page.evaluate((eventName) => {
+    window.dispatchEvent(new Event(eventName));
+  }, resumeEncodingEvent);
   await expect(page.getByText('共有用画像の準備ができました。')).toBeVisible();
   await shareButton.click();
   await expect(page.getByText('共有が完了しました。')).toBeVisible();

@@ -5,7 +5,7 @@
 
 ## 開発
 
-Node.js 22を使用します。
+Node.js 22.19.0以降の22系を使用します。
 
 ```bash
 pnpm install
@@ -53,4 +53,4 @@ ChatGPT Sites版はGitHub Pagesとは別に、同じアカウントのWeb版Chat
 
 ## メンバー情報
 
-モーニング娘。現役メンバーの候補は `app/profile-types.ts` で管理しています。2026年9月4日に公式サイトを確認した内容です。
+モーニング娘。現役メンバーの候補は `app/profile-types.ts` で管理しています。2026年12月28日に公式サイトを確認した内容です。[ハロー！プロジェクト公式メンバー一覧](https://helloproject.com/morningmusume/)

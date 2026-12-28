@@ -1,8 +1,6 @@
 name: Quality check
 
 on:
-  push:
-    branches: [main]
   pull_request:
 
 jobs:
@@ -11,13 +9,13 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: pnpm/action-setup@v4
         with:
           version: 11.0.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
@@ -30,7 +28,6 @@ jobs:
       - run: pnpm test:e2e
 
       - name: Build and verify GitHub Pages output
-        if: github.event_name == 'pull_request'
         run: |
           pnpm build
           pnpm verify:pages
